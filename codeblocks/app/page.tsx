@@ -1,13 +1,33 @@
 import { prisma } from "@/database";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { logout } from "./api";
+
 
 
 
 export default async function Home() {
-  const blocks = await prisma.block.findMany();
+
+  const cookieStore = await cookies();
+  const userId = cookieStore.get("user_id")?.value;
+  if(!userId){
+    redirect("/login");
+  }
+
+
+   const blocks = await prisma.block.findMany({
+    where: { userId: Number(userId) }
+  });
 
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
+  
+    <main className="PageBackground">
+    <form action={logout} id="logout">
+    <button type="submit" className="AppButton">
+    Logout
+    </button>
+    </form>
       <div className="max-w-2xl mx-auto">
         <header className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-semibold text-gray-800">Code Blocks</h1>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/database";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 
 export default function CreateBlock() {
@@ -8,9 +9,16 @@ export default function CreateBlock() {
   async function AddNewBlock(formData:FormData) {
     "use server";
 
+    const cookieStore = await cookies();
+    const userId = cookieStore.get("user_id")?.value;
+
+    if(!userId){
+      redirect("/login");
+    }
+
     const title = formData.get("title") as string;
     const code = formData.get("code") as string;
-    const block = await prisma.block.create({data:{title, code}});
+    const block = await prisma.block.create({data:{title, code, userId: Number(userId),}});
     redirect("/");
   }
 
